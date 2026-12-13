@@ -1,0 +1,10 @@
+flowchart LR
+    A[Navigateur React et Tailwind] --> B[Axios et JWT en mémoire]
+    B -->|HTTP JSON| C[CORS et Spring Security]
+    C --> D[Contrôleurs REST]
+    D --> E[Services et DTO]
+    E --> F[Spring Data JPA et EntityManager]
+    F --> G[(PostgreSQL)]
+    H[Flyway V1 à V9] --> G
+    I[DevData profil dev] --> G
+    E --> J[BCrypt et JWT]

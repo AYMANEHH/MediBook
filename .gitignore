@@ -1,0 +1,14 @@
+.idea/
+*.iml
+.env
+.env.*
+!.env.example
+.local/
+backend/.mvn/java-home.local
+target/
+node_modules/
+dist/
+*.log
+*.class
+.vscode/
+.DS_Store

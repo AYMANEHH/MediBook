@@ -1,0 +1,24 @@
+package com.medibook.dto;
+
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.util.*;
+import com.medibook.enums.Role;
+
+public final class Api {
+    private Api() {}
+    public record Register(@NotBlank @Size(max=100) String firstName,
+                           @NotBlank @Size(max=100) String lastName,
+                           @NotBlank @Email @Size(max=255) String email,
+                           @NotBlank @Pattern(regexp="(?=.*[0-9])[+0-9 ()-]{6,30}") String phone,
+                           @NotBlank @Size(min=8,max=72) String password) {}
+    public record Login(@NotBlank @Email @Size(max=255) String email, @NotBlank @Size(max=72) String password) {}
+    public record Account(Long id, String firstName, String lastName, String email, Set<Role> roles) {}
+    public record Token(String token) {}
+    public record SpecialtyView(Long id, String name) {}
+    public record Card(Long id, String name, String specialty, String city, String profileImage,
+                       Integer yearsOfExperience, BigDecimal consultationPrice) {}
+    public record Profile(Card doctor, String biography, String professionalAddress) {}
+    public record Results(List<Card> content, int totalPages, long totalElements) {}
+    public record Problem(int status, String message, Map<String,String> errors) {}
+}

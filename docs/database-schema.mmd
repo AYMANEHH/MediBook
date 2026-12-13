@@ -1,0 +1,156 @@
+erDiagram
+    users {
+        bigint id PK
+        varchar first_name 
+        varchar last_name 
+        varchar email 
+        varchar password_hash 
+        varchar phone 
+        boolean enabled 
+        timestamptz created_at 
+        timestamptz updated_at 
+    }
+    roles {
+        bigint id PK
+        varchar name UK
+        text description 
+    }
+    user_roles {
+        bigint user_id PK, FK
+        bigint role_id PK, FK
+    }
+    patients {
+        bigint id PK
+        bigint user_id FK, UK
+        date date_of_birth 
+        varchar gender 
+        varchar address 
+        varchar city 
+    }
+    specialties {
+        bigint id PK
+        varchar name UK
+        text description 
+        boolean active 
+        timestamptz created_at 
+    }
+    doctors {
+        bigint id PK
+        bigint user_id FK, UK
+        bigint specialty_id FK
+        text biography 
+        varchar professional_address 
+        varchar city 
+        numeric consultation_price 
+        integer years_of_experience 
+        varchar profile_image 
+        integer consultation_duration_minutes 
+        boolean active 
+        timestamptz created_at 
+        timestamptz updated_at 
+    }
+    secretaries {
+        bigint id PK
+        bigint user_id FK, UK
+        boolean active 
+    }
+    doctor_secretaries {
+        bigint doctor_id PK, FK
+        bigint secretary_id PK, FK
+        timestamptz assigned_at PK
+    }
+    availabilities {
+        bigint id PK
+        bigint doctor_id FK
+        integer day_of_week 
+        time start_time 
+        time end_time 
+        integer slot_duration_minutes 
+        date valid_from 
+        date valid_until 
+        boolean active 
+        timestamptz created_at 
+        timestamptz updated_at 
+    }
+    blocked_periods {
+        bigint id PK
+        bigint doctor_id FK
+        timestamptz start_datetime 
+        timestamptz end_datetime 
+        varchar reason 
+        bigint created_by FK
+        timestamptz created_at 
+    }
+    appointments {
+        bigint id PK
+        bigint patient_id FK
+        bigint doctor_id FK
+        timestamptz start_datetime 
+        timestamptz end_datetime 
+        varchar status 
+        numeric consultation_price 
+        bigint created_by FK
+        bigint cancelled_by FK
+        varchar cancellation_reason 
+        timestamptz confirmed_at 
+        timestamptz cancelled_at 
+        timestamptz created_at 
+        timestamptz updated_at 
+        bigint version 
+    }
+    appointment_history {
+        bigint id PK
+        bigint appointment_id FK
+        bigint changed_by FK
+        varchar action 
+        varchar old_status 
+        varchar new_status 
+        timestamptz old_start_datetime 
+        timestamptz new_start_datetime 
+        timestamptz old_end_datetime 
+        timestamptz new_end_datetime 
+        text reason 
+        timestamptz created_at 
+    }
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        bigint appointment_id FK
+        varchar type 
+        varchar channel 
+        varchar title 
+        text message 
+        varchar status 
+        boolean is_read 
+        timestamptz sent_at 
+        timestamptz created_at 
+    }
+    audit_logs {
+        bigint id PK
+        bigint user_id FK
+        varchar action 
+        varchar entity_type 
+        bigint entity_id 
+        jsonb details 
+        timestamptz created_at 
+    }
+    users ||--o{ user_roles : user_id
+    roles ||--o{ user_roles : role_id
+    users ||--o| patients : user_id
+    users ||--o| doctors : user_id
+    specialties ||--o{ doctors : specialty_id
+    users ||--o| secretaries : user_id
+    doctors ||--o{ doctor_secretaries : doctor_id
+    secretaries ||--o{ doctor_secretaries : secretary_id
+    doctors ||--o{ availabilities : doctor_id
+    doctors ||--o{ blocked_periods : doctor_id
+    users ||--o{ blocked_periods : created_by
+    patients ||--o{ appointments : patient_id
+    doctors ||--o{ appointments : doctor_id
+    users ||--o{ appointments : created_by
+    users |o--o{ appointments : cancelled_by
+    appointments ||--o{ appointment_history : appointment_id
+    users ||--o{ appointment_history : changed_by
+    users ||--o{ notifications : user_id
+    appointments |o--o{ notifications : appointment_id
+    users |o--o{ audit_logs : user_id

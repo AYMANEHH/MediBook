@@ -1,0 +1,156 @@
+classDiagram
+    class User {
+        Long id
+        String firstName
+        String lastName
+        String email
+        String passwordHash
+        String phone
+        boolean enabled
+        Instant createdAt
+        Instant updatedAt
+    }
+    class RoleEntity {
+        Long id
+        Role name
+        String description
+    }
+    class UserRole {
+        User user
+        RoleEntity role
+    }
+    class Patient {
+        Long id
+        User user
+        LocalDate dateOfBirth
+        String gender
+        String address
+        String city
+    }
+    class Specialty {
+        Long id
+        String name
+        String description
+        boolean active
+        Instant createdAt
+    }
+    class Doctor {
+        Long id
+        User user
+        Specialty specialty
+        String biography
+        String professionalAddress
+        String city
+        BigDecimal consultationPrice
+        Integer yearsOfExperience
+        String profileImage
+        Integer consultationDurationMinutes
+        boolean active
+        Instant createdAt
+        Instant updatedAt
+    }
+    class Secretary {
+        Long id
+        User user
+        boolean active
+    }
+    class DoctorSecretary {
+        Doctor doctor
+        Secretary secretary
+        Instant assignedAt
+    }
+    class Availability {
+        Long id
+        Doctor doctor
+        Integer dayOfWeek
+        LocalTime startTime
+        LocalTime endTime
+        Integer slotDurationMinutes
+        LocalDate validFrom
+        LocalDate validUntil
+        boolean active
+        Instant createdAt
+        Instant updatedAt
+    }
+    class BlockedPeriod {
+        Long id
+        Doctor doctor
+        Instant startDatetime
+        Instant endDatetime
+        String reason
+        User createdBy
+        Instant createdAt
+    }
+    class Appointment {
+        Long id
+        Patient patient
+        Doctor doctor
+        Instant startDatetime
+        Instant endDatetime
+        AppointmentStatus status
+        BigDecimal consultationPrice
+        User createdBy
+        User cancelledBy
+        String cancellationReason
+        Instant confirmedAt
+        Instant cancelledAt
+        Instant createdAt
+        Instant updatedAt
+        Long version
+    }
+    class AppointmentHistory {
+        Long id
+        Appointment appointment
+        User changedBy
+        String action
+        AppointmentStatus oldStatus
+        AppointmentStatus newStatus
+        Instant oldStartDatetime
+        Instant newStartDatetime
+        Instant oldEndDatetime
+        Instant newEndDatetime
+        String reason
+        Instant createdAt
+    }
+    class Notification {
+        Long id
+        User user
+        Appointment appointment
+        String type
+        String channel
+        String title
+        String message
+        String status
+        boolean isRead
+        Instant sentAt
+        Instant createdAt
+    }
+    class AuditLog {
+        Long id
+        User user
+        String action
+        String entityType
+        Long entityId
+        Map details
+        Instant createdAt
+    }
+    UserRole "*" --> "1" User : user_id
+    UserRole "*" --> "1" RoleEntity : role_id
+    Patient "0..1" --> "1" User : user_id
+    Doctor "0..1" --> "1" User : user_id
+    Doctor "*" --> "1" Specialty : specialty_id
+    Secretary "0..1" --> "1" User : user_id
+    DoctorSecretary "*" --> "1" Doctor : doctor_id
+    DoctorSecretary "*" --> "1" Secretary : secretary_id
+    Availability "*" --> "1" Doctor : doctor_id
+    BlockedPeriod "*" --> "1" Doctor : doctor_id
+    BlockedPeriod "*" --> "1" User : created_by
+    Appointment "*" --> "1" Patient : patient_id
+    Appointment "*" --> "1" Doctor : doctor_id
+    Appointment "*" --> "1" User : created_by
+    Appointment "*" --> "0..1" User : cancelled_by
+    AppointmentHistory "*" --> "1" Appointment : appointment_id
+    AppointmentHistory "*" --> "1" User : changed_by
+    Notification "*" --> "1" User : user_id
+    Notification "*" --> "0..1" Appointment : appointment_id
+    AuditLog "*" --> "0..1" User : user_id
